@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Planner Residência Médica</title>
+<meta name="claude:search" content="Planner de cronograma e revisão espaçada para residência médica, com checkpoints semanais, revisões por percentual de acerto e configurações do algoritmo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Cormorant+Garamond:ital,wght@1,500;1,600&display=swap">
+<style>
+:root{color-scheme:light;--bg:#F3E7EA;--side:#FAF3F5;--pn:#FFFFFF;--ink:#2A1019;--mut:#6E4F59;--ln:#DDC4CB;--pk:#7A0F2E;--onpk:#FFFFFF;--rs:#F3D5DE;--lv:#8E1F3F;--ls:#F7E3E9;--ok:#2F6B51;--wn:#A8772F;--bd:#8B0F2A}
+:root[data-theme=dark]{color-scheme:dark;--bg:#1A0F13;--side:#21141A;--pn:#24151B;--ink:#F2E9EB;--mut:#B8A3A9;--ln:#4A2D36;--pk:#E0A3B8;--onpk:#1A0F13;--rs:#3A1F28;--lv:#D9B77A;--ls:#3A2C1E;--ok:#7FC4A3;--wn:#D9B77A;--bd:#E06F8E}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+h1{font-size:clamp(26px,3vw,32px);font-weight:800;letter-spacing:-.02em;margin:0;line-height:1.1}
+h2{font-size:18px;font-weight:700;margin:0;letter-spacing:-.01em}
+h3{font-size:15px;font-weight:700;margin:14px 0 8px;color:var(--pk)}
+p{margin:0}
+input,select,button{font:inherit;color:inherit}
+input,select{background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:8px 10px;min-height:40px;color:var(--ink)}
+label{font-size:13.5px;color:var(--mut);font-weight:600;display:flex;flex-direction:column;gap:4px}
+.app{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}
+aside{position:sticky;top:0;height:100vh;overflow-y:auto;background:var(--side);border-right:1px solid var(--ln);padding:20px 12px;display:flex;flex-direction:column;gap:3px}
+.brand{display:flex;gap:10px;align-items:center;padding:0 8px 14px;font-weight:800;font-size:17px}
+.logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--pk),var(--lv));display:grid;place-items:center;flex:none}
+.sec{font-size:12.5px;color:var(--mut);font-weight:600;margin:14px 10px 4px}
+.nb{display:flex;gap:11px;align-items:center;width:100%;min-height:40px;padding:8px 12px;border:0;border-radius:10px;background:none;text-align:left;cursor:pointer;font-weight:500;font-size:14.5px;color:var(--ink);opacity:.85}
+.nb svg{width:19px;height:19px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nb:hover{background:var(--bg);opacity:1}
+.nb.on{background:var(--rs);color:var(--pk);font-weight:700;opacity:1}
+main{padding:26px max(16px,3vw) 70px;max-width:1120px;width:100%}
+.hdr{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-end;justify-content:space-between;margin-bottom:20px}
+.hdr p{color:var(--mut);margin-top:6px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;gap:7px;align-items:center;min-height:36px;padding:0 13px;border-radius:99px;border:1px solid var(--ln);background:var(--pn);font-size:13.5px;white-space:nowrap}
+.chip b{color:var(--pk)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--mut)}.dot.on{background:var(--ok)}
+.pn,.card,.gcard,details{background:var(--pn);border:1px solid var(--ln);border-radius:16px;padding:16px 18px;margin-bottom:14px;box-shadow:0 6px 20px rgba(45,24,68,.06)}
+.hh{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.ghd{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.ghd b{font-size:17px}
+.ghd .muted{margin-right:auto}
+.mut,.muted{color:var(--mut)}.sm{font-size:13.5px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0}
+.pri{background:var(--pk);color:var(--onpk);border:0;border-radius:10px;min-height:40px;padding:0 16px;font-weight:700;cursor:pointer}
+.pri:hover{opacity:.9}
+.ghost{background:var(--pn);border:1px solid var(--ln);border-radius:10px;min-height:36px;padding:0 12px;font-weight:600;cursor:pointer;color:var(--ink);white-space:nowrap}
+.ghost:hover{border-color:var(--pk);color:var(--pk)}
+.seg{display:inline-flex;background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;min-height:34px;padding:0 12px;cursor:pointer;font-size:13.5px;font-weight:600;border-radius:8px;color:var(--mut)}
+.seg button.on{background:var(--pn);color:var(--pk);box-shadow:0 1px 3px #0001}
+.filtros{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:4px 0 14px}
+.tag{display:inline-flex;align-items:center;font-size:12.5px;font-weight:700;padding:2px 9px;border-radius:99px;white-space:nowrap}
+.t-pk{color:var(--pk);background:var(--rs)}.t-lv{color:var(--lv);background:var(--ls)}
+.t-ok{color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.t-wn{color:var(--wn);background:color-mix(in srgb,var(--wn) 15%,transparent)}
+.t-bd{color:var(--bd);background:color-mix(in srgb,var(--bd) 13%,transparent)}
+.trk{position:relative;height:9px;background:var(--bg);border:1px solid var(--ln);border-radius:9px;overflow:hidden;display:block}
+.trk i{position:absolute;inset:0 auto 0 0;border-radius:9px;background:var(--pk)}
+.sw{width:12px;height:12px;border-radius:4px;display:inline-block;margin-right:8px;vertical-align:-1px}
+.mrow{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 7em;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--ln);font-size:14px}
+.mrow:last-child{border-bottom:0}
+.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+details{padding:0 0 6px}
+summary{list-style:none;cursor:pointer;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:14px 18px}
+summary::-webkit-details-marker{display:none}
+.wt{font-weight:800;font-size:16px}
+.wbar{width:110px;margin-left:auto}
+.wbody{padding:0 16px 10px}
+.task{display:grid;grid-template-columns:auto minmax(0,1fr) 68px auto;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;border-left:4px solid var(--pk);background:var(--bg);margin-top:8px}
+.task.ok{opacity:.6}
+.task.ok .tt{text-decoration:line-through}
+.tt{font-weight:600}
+.meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:3px;font-size:12.5px;color:var(--mut)}
+.wnt{color:var(--wn);font-weight:600}
+.cbx{width:20px;height:20px;margin:0;accent-color:var(--pk);cursor:pointer}
+.pct{text-align:center;min-height:36px;padding:6px}
+.mv{font-size:13px;min-height:36px;padding:6px 8px}
+.gcols{display:grid;grid-template-columns:repeat(7,minmax(128px,1fr));gap:10px;overflow-x:auto}
+.gcol{background:var(--bg);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px;min-height:220px}
+.gch{display:flex;gap:6px;align-items:baseline;font-size:14px;padding:0 2px}
+.gch .muted{margin-left:auto}
+.blk{background:var(--pn);border-left:4px solid var(--pk);border-radius:10px;padding:8px;font-size:13px;display:flex;flex-direction:column;gap:4px;cursor:grab;box-shadow:0 1px 2px rgba(45,24,68,.06)}
+.bt{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--mut)}
+.bt b{color:var(--ink)}
+.x{background:none;border:0;color:var(--mut);cursor:pointer;font-size:17px;line-height:1;padding:0 2px}
+.x:hover{color:var(--bd)}
+.bn{font-weight:600}
+.bn.done{text-decoration:line-through;opacity:.6}
+.feito{font-size:12px;display:flex;flex-direction:row;align-items:center;gap:6px;font-weight:500}
+.feito input{width:16px;height:16px;min-height:16px;margin:0;accent-color:var(--pk)}
+.blk.conf{box-shadow:0 0 0 1px var(--bd)}
+.warn{color:var(--bd);font-size:11.5px;font-weight:600}
+.gbottom{display:grid;grid-template-columns:1.4fr 1fr;gap:14px;align-items:start}
+.gform{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.gform select,.gform input{width:100%}
+.hrow{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--ln);font-size:14px}
+.hrow:last-child{border-bottom:0}
+.hrow i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}
+.rev{border-left:4px solid var(--ln)}
+.rev.atr{border-left-color:var(--bd);background:color-mix(in srgb,var(--bd) 6%,var(--pn))}
+.rev.hj{border-left-color:var(--wn);background:var(--ls)}
+.rev.fut{border-left-color:var(--lv)}
+.badge{font-size:12px;font-weight:700;padding:2px 10px;border-radius:99px;background:var(--ls);color:var(--lv)}
+.badge.atr{background:var(--bd);color:var(--onpk)}
+.badge.hj{background:var(--wn);color:var(--onpk)}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+th{text-align:left;font-size:12.5px;color:var(--mut);font-weight:600;border-bottom:1px solid var(--ln);padding:8px 6px}
+td{border-bottom:1px solid var(--ln);padding:8px 6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.msg{font-size:13.5px;margin-top:8px;font-weight:600}
+.msg.err{color:var(--bd)}.msg.ok{color:var(--ok)}
+.gl{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-weight:600;font-size:25px;color:#fff;line-height:1;padding-bottom:2px}
+.brand{font-family:"Cormorant Garamond",Georgia,serif;font-size:21px;font-weight:600;letter-spacing:.01em}
+.ritmo .rit-campos{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:10px}
+.ritmo input{width:auto}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:14px;align-items:start}
+.fila{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--bg);margin-top:8px;border-left:4px solid var(--pk)}
+.fila.ok{opacity:.6}
+.fila .tbody{flex:1}
+.dia{border-top:1px solid var(--ln);padding:12px 0}
+.dia:first-of-type{border-top:0;padding-top:0}
+.dia.hoje{background:var(--ls);border-radius:14px;padding:12px;margin-bottom:8px;border-top:0}
+.acoes{display:flex;gap:6px;align-items:center}
+.dt{width:auto;min-height:36px;padding:6px 8px;font-size:13px}
+.semana-hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 12px}
+.semana-hd h2{margin-right:auto}
+.board{display:grid;grid-template-columns:repeat(7,minmax(150px,1fr));gap:10px;overflow-x:auto;padding-bottom:6px}
+.dayc{background:var(--bg);border:1px dashed var(--ln);border-radius:16px;padding:10px;min-height:260px;display:flex;flex-direction:column;gap:8px}
+.dayc.hoje{border:1px solid var(--pk);background:var(--rs)}
+.dh{display:flex;justify-content:space-between;align-items:baseline;font-size:14px}
+.vazio{font-size:12.5px;color:var(--mut);text-align:center;padding:14px 4px}
+.lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:8px}
+.nota{background:var(--pn);border:1px solid var(--ln);border-top:4px solid var(--cor,var(--pk));border-radius:12px;padding:10px 10px 10px;box-shadow:0 4px 12px rgba(60,20,30,.08);cursor:grab;display:flex;flex-direction:column;gap:6px;position:relative}
+.nota.ok{opacity:.6}
+.nota.ok .nn{text-decoration:line-through}
+.nt{display:flex;gap:8px;align-items:flex-start}
+.nn{font-weight:600;font-size:14px;line-height:1.3;padding-right:14px}
+.nm{display:flex;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--mut)}
+.nf{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px}
+.pl{flex-direction:row;align-items:center;gap:6px;font-size:12px;font-weight:600}
+.pl input{width:64px;min-height:30px;padding:4px 6px}
+.mw{color:var(--lv);font-weight:600;font-size:11.5px}
+.dsel{font-size:12.5px;min-height:32px;padding:4px 6px}
+.nota .x{position:absolute;top:6px;right:6px}
+.sugestao{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.rv{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+.rv label{margin-bottom:8px}
+.rv select,.rv input{width:100%}
+.empty{padding:20px;text-align:center;color:var(--mut);border:1px dashed var(--ln);border-radius:12px;font-size:14px}
+details.cfg{margin-top:16px}
+details.cfg summary{color:var(--pk)}
+.cfgbody{margin-top:10px}
+.cvsem{display:grid;grid-template-columns:repeat(7,minmax(130px,1fr));gap:8px;overflow-x:auto;margin-top:10px}
+.cvcol{background:var(--bg);border-radius:14px;padding:8px;min-height:160px;display:flex;flex-direction:column;gap:6px}
+.cvcol.hoje{background:var(--rs)}
+.cvcol .dh{display:flex;justify-content:space-between;align-items:baseline;font-size:13.5px}
+.chipE{background:var(--pn);border-left:3px solid var(--cor,var(--pk));border-radius:8px;padding:6px 8px;font-size:12.5px;display:flex;gap:6px;align-items:flex-start}
+.chipE.ok{opacity:.55;text-decoration:line-through}
+.chipE.rev{border-left-color:var(--bd)}
+.chipE.rot{border-left-color:var(--ln);color:var(--mut)}
+.ent{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 12px;border-radius:12px;background:var(--bg);margin-top:8px;border-left:4px solid var(--cor,var(--pk))}
+.ent.ok{opacity:.6}
+.ent>div:first-of-type{flex:1 1 12em}
+.ent .tt{font-weight:600}
+.mgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:10px}
+.wh{font-size:12px;color:var(--mut);text-align:center;font-weight:600}
+.mcell{background:var(--bg);border-radius:10px;padding:6px;min-height:96px;display:flex;flex-direction:column;gap:3px;cursor:pointer;font-size:12px}
+.mcell.fora{opacity:.4}
+.mcell.hoje{outline:2px solid var(--pk)}
+.mn{font-weight:700}
+.mchip{display:block;border-radius:6px;padding:1px 5px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--pn);border-left:3px solid var(--pk)}
+.mchip.revisao{border-left-color:var(--bd)}
+.mchip.bloco{border-left-color:var(--lv)}
+.mchip.rotina{border-left-color:var(--ln)}
+.mchip.prevista{border-left-style:dashed;border-left-color:var(--bd)}
+.chipE.prev{border-left-style:dashed;color:var(--mut)}
+.ent.prev{border-left-style:dashed}
+.legenda{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.legenda .mchip{display:inline-block;overflow:visible}
+.sec-h{font-size:16px;margin:26px 0 4px}
+.acerto{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:13px}
+input[type=checkbox]{-webkit-appearance:none;appearance:none;width:18px;height:18px;min-width:18px;min-height:18px;margin:0;border:1.5px solid var(--ln);border-radius:6px;background:var(--pn);display:inline-grid;place-content:center;cursor:pointer;flex:none;transition:background .15s,border-color .15s,box-shadow .15s}
+input[type=checkbox]:hover{border-color:var(--pk);box-shadow:0 0 0 3px color-mix(in srgb,var(--pk) 14%,transparent)}
+input[type=checkbox]::before{content:"";width:5px;height:9px;border-right:2px solid var(--onpk);border-bottom:2px solid var(--onpk);transform:translate(-1px,-1px) rotate(45deg) scale(0);transition:transform .15s}
+input[type=checkbox]:checked{background:var(--pk);border-color:var(--pk)}
+input[type=checkbox]:checked::before{transform:translate(-1px,-1px) rotate(45deg) scale(1)}
+input[type=checkbox]:focus-visible{outline:2px solid var(--pk);outline-offset:2px}
+.chipE{align-items:center}
+.chipE .cn{flex:1;min-width:0}
+.chipE .x{margin-left:auto;flex:none;font-size:15px;line-height:1;padding:0 2px}
+.ent .x{margin-left:auto;flex:none;font-size:17px}
+.turno{margin-top:12px;min-height:48px;border-radius:12px}
+.turno-vazio{font-size:12px;color:var(--mut);border:1px dashed var(--ln);border-radius:10px;padding:10px;text-align:center}
+.turno:first-child{margin-top:0}
+.turno-h{font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--lv);margin:2px 0 4px}
+.cor-linha{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid var(--ln)}
+.cor-linha:last-child{border-bottom:0}
+.cor-nome{display:flex;align-items:center;font-size:14px;min-width:200px;font-weight:600}
+.paleta{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.sw-cor{width:26px;height:26px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0;transition:transform .12s}
+.sw-cor:hover{transform:scale(1.12)}
+.sw-cor.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--pn)}
+.paleta input[type=color]{width:34px;height:28px;padding:0;border:none;background:none;cursor:pointer}
+.horario{display:flex;gap:6px;align-items:center;font-size:12.5px;color:var(--mut);margin-top:4px;flex-wrap:wrap}
+@media(max-width:900px){.two{grid-template-columns:1fr}}
+@media(max-width:900px){.gbottom{grid-template-columns:1fr}}
+@media(max-width:820px){.app{grid-template-columns:minmax(0,1fr)}aside{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px;padding:12px}.brand{width:100%;padding-bottom:6px}.sec{display:none}.nb{width:auto;font-size:13.5px}aside>div{margin:0!important;padding:0!important;width:100%}main{padding:18px 14px}.task{grid-template-columns:auto minmax(0,1fr)}.task .pct,.task .mv{grid-column:2;width:100%}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand"><span class="logo gl">G</span>Residência</div>
+    <div class="sec">Planejamento</div>
+    <button class="nb" data-tab="grade"><svg viewBox="0 0 24 24"><path d="M3 3h18v18H3zM3 9h18M3 15h18M9 3v18M15 3v18"/></svg>Cronograma</button>
+    <div class="sec">Acompanhamento</div>
+    <button class="nb" data-tab="revisoes"><svg viewBox="0 0 24 24"><path d="M4 4v6h6M20 20v-6h-6M19 9a8 8 0 0 0-14-3L4 10M5 15a8 8 0 0 0 14 3l1-4"/></svg>Revisões programadas</button>
+    <div class="sec">Ajustes</div>
+    <button class="nb" data-tab="estudo"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0M14 4v4M8 10v4M16 16v4"/></svg>Configurações de estudo</button>
+    <div style="margin-top:auto;padding-top:14px"><button class="ghost" data-act="theme" style="width:100%">Alternar tema</button></div>
+  </aside>
+  <main id="main"></main>
+</div>
+<script>
+/* ============ DADOS ============ */
+const BASE='2026-12-28';
+const DISC={CG:'Cirurgia Geral',CM:'Clínica Médica',GO:'Ginecologia e Obstetrícia',PED:'Pediatria',PSC:'Preventiva e Saúde Coletiva',PSQ:'Psiquiatria',EM:'Medicina de Emergência',ETI:'Ética Médica',RAD:'Radiologia',GER:'Geral'};
+const PRIO={P:'Prioritário',A:'Alta prev.',M:'Média prev.',B:'Baixa prev.','':''};
+const DEF={limites:[60,80,90],primeiraFixa:7,mult:[1.5,2,2.5],recomeco:2,teto:60,inicio:'2026-12-28',capH:3};
+const CRON=[
+["CG|Abordagem Inicial (xABCDE)|P|163","CM|Síndrome Coronariana e Diagnósticos Diferenciais|P|195","GO|Pré-Natal|P|178","PED|Sala de Parto|A|0"],
+["CG|Trauma Abdominal|P|165","CM|Insuficiência Cardíaca|P|198","PSC|Aspectos Históricos do SUS|P|194","GO|Síndromes Hipertensivas da Gestação|P|163"],
+["CG|Trauma Torácico|P|206","CM|Hipertensão Arterial Sistêmica|P|206","PED|Período Neonatal: Doenças Infecciosas|P|0","GO|Rastreamento do Câncer de Colo Uterino|P|185"],
+["CG|Trauma de Face e Pescoço|A|155","CM|Valvopatias e Cardiomiopatias|B|210","PED|Período Neonatal: Doenças do Metabolismo|A|151","GO|Infertilidade Conjugal|M|172"],
+["CG|Queimaduras|A|160","CM|Arritmias, Síncope e PCR|P|0","PED|Alojamento Conjunto e Testes de Triagem Neonatal|P|183","PSC|Indicadores de Morbimortalidade|P|172"],
+["CG|Trauma Cranioencefálico (TCE)|P|189","CM|Cirrose, Insuficiência Hepática e Complicações|P|183","GO|Diabetes mellitus na Gravidez|A|164","PED|Período Neonatal: Doenças Hematológicas|P|165"],
+["CG|Doenças orificiais|P|164","CM|Síndrome Metabólica e Dislipidemia|A|188","GO|Tumores dos Ovários|P|178","PED|Período Neonatal: Doenças Respiratórias|P|177"],
+["CG|Ortopedia Pediátrica|B|194","CM|Anemias e Hemoglobinopatias|P|197","PSC|Perfis e Indicadores Demográficos|P|241","GO|Doença Inflamatória Pélvica e Violência sexual|P|164"],
+["CG|Aneurismas|A|153","CM|Farmacodermias e Dermatoses|A|163","PED|Pneumonias e Síndromes Gripais|P|157","GO|Doenças do Corpo Uterino e Endométrio|A|166"],
+["CG|Tumores do Aparelho Digestivo|P|247","CM|Cefaleias|A|153","PED|Imunizações|P|227","GO|Sangramento da Primeira Metade da Gestação|P|185"],
+["CG|Afecções Pancreáticas|P|167","CM|Infecções do Sistema Nervoso Central|A|162","PSC|Estudos Epidemiológicos (Classificação)|P|166","PED|Infecção do Trato Urinário (ITU)|A|0"],
+["CG|Doença Inflamatória Intestinal|A|159","CM|Tuberculose|P|168","GO|Doenças Benignas da Mama|M|175","PED|Nariz, Ouvido e Laringe|P|162"],
+["CG|Cirurgia Pediátrica|P|181","CM|Doenças Infectoparasitárias com Acometimento Dermatológico|P|197","GO|Climatério|A|171","PED|Distúrbios Carenciais|A|154"],
+["CG|Anestesia|A|152","CM|Endocardite e Infecção de Corrente Sanguínea|A|163","GO|Puerpério|P|175","PSC|Vigilância em Saúde do Trabalhador|P|160"],
+["CG|Oftalmologia|M|163","CM|Distúrbios Hidroeletrolíticos e Acidobasicos|P|181","PED|Asma e outros distúrbios obstrutivos|P|174","GO|Vulvovaginites|P|198"],
+["RAD|Radiografia - Conceitos Básicos|-|33","RAD|Tomografia e Ressonância - Conceitos Básicos|-|34","RAD|USG - Conceitos Básicos|-|23","CG|Síndrome Dispéptica|A|155"],
+["CM|Embolia Pulmonar e Hipertensão Pulmonar|A|175","PED|Crescimento e Desenvolvimento na Infância e Adolescência|P|171","GO|Amenorreias|P|164","CG|Tumores Ortopédicos|M|188"],
+["CM|Onco-Hematologia|A|158","PSC|Níveis de Prevenção|P|184","PED|Epilepsia e Síndromes Convulsivas|P|168","CG|Tumores Pulmonares e Do Mediastino|A|154"],
+["CM|Transtornos Mentais|P|183","GO|Hepatites virais, HIV/AIDS e outras infecções na gestação|P|167","PED|Glomerulopatias e Tubulopatias|P|210","CG|Cuidados Pré-Operatórios|P|188"],
+["CM|Distúrbios da Hemostasia, Desordens Trombóticas e Transfusão de Hemocomponentes|P|156","GO|Tumores do Colo Uterino|M|152","PSC|Notificação|P|173","CG|Afecções Benignas das Vias Biliares|P|171"],
+["CM|DPOC|P|163","GO|Dor pélvica crônica|P|184","PED|Síndromes Diarreicas e Disabsortivas|P|165","CG|Doença Arterial Periférica|A|197"],
+["CM|AVC|A|0","GO|Tumores Malignos da Mama|P|181","PED|Desordens do Sistema Imune|M|0","CG|Afecções Urológicas Benignas|P|164"],
+["CM|Pneumonias e Síndromes Gripais|P|0","GO|Estática fetal, pelve e mecanismo de parto|A|178","PED|Diabetes|P|195","CG|Cirurgia Torácica|A|156"],
+["CM|Glomerulopatias e Tubulopatias|P|165","PSC|Ética médica, Bioética e Documentação|P|0","GO|Trabalho de parto prematuro|P|167","CG|Tumores Dermatológicos|A|165"],
+["CM|Insuficiência Renal|A|200","PED|Síndromes Febris|A|0","GO|Patologias de Vulva e Vagina|A|165","CG|Hemorragia Digestiva|P|179"],
+["CM|Abuso de Álcool, Tabaco e Outras Substâncias|P|217","PED|Avaliação e Transtornos do Comportamento na Infância e Adolescência|P|169","PSC|Estatística de Testes Diagnósticos|P|224","CG|Luxações / Lesões Ligamentares|M|165"],
+["CM|Intoxicações Exógenas e Acidentes por Animais Peçonhentos|P|0","PED|Desordens Genéticas e Erros Inatos do Metabolismo|A|168","CG|Afecções esofágicas benignas|P|162","CM|HIV e AIDS no Adulto Não Gestante|A|179"],
+["GO|Úlceras genitais|A|161","PED|Constipação Intestinal|M|151","CG|Estenose de Carótidas|B|69","CM|Geriatria e Demências|P|280"],
+["GO|Rotura Prematura de Membranas Ovulares e Infecção Ovular|P|152","PED|Sepse, Choque Séptico e Outros Tipos de Choque|A|179","CG|Doenças Venosas|A|167","CM|Diabetes|P|180"],
+["PSC|Atenção Primária à Saúde|P|174","GO|Sofrimento Fetal|P|197","CG|Tendinites / Tenossinovites / Fasceítes e Bursites|A|174","CM|Sepse, Choque Séptico e Outros Tipos de Choque|P|206"],
+["PED|Nutrição na Pediatria|P|154","GO|Sangramento Uterino Anormal|P|156","CG|Técnica Operatória|P|166","CM|Doenças Pulmonares Intersticiais|A|162"],
+["PED|Parasitoses|A|183","GO|Incontinência urinária e Prolapsos de Órgãos Pélvicos|A|158","CG|Abdome Agudo Obstrutivo|P|163","CM|Vasculites|A|175"],
+["PSC|Estudos Epidemiológicos (Análise Estatística e Aplicação)|A|177","PED|Cardiopatias Congênitas|P|0","CG|Tumores Urológicos|P|161","CM|Hepatites e Doenças do Metabolismo da Bilirrubina|A|256"],
+["GO|Sangramento da Segunda Metade da Gestação|A|163","PED|Distúrbios Estaturais e Puberais|P|176","CG|Fraturas Ósseas|A|200","CM|Tireoide|P|200"],
+["GO|Medicina Fetal|A|165","PSC|Epidemias, Endemias e Pandemias|P|164","CG|Abdome Agudo Inflamatório|P|165","CM|Paratireoides, Suprarrenal e Outras síndromes endócrinas|A|194"],
+["PED|Doenças Exantemáticas|P|167","GO|Contracepção|P|176","CG|Feridas, Enxertos e Retalhos|P|185","CM|Síndromes Neurológicas e Fraqueza Muscular|P|0"],
+["PED|Segurança e Violência na Infância|P|173","GO|Assistência ao Parto|P|186","CG|Hérnias|P|175","CM|Síndromes Febris|P|184"],
+["PED|Anemias e Hemoglobinopatias|P|223","GO|Ciclo Menstrual|A|176","CG|Cirurgia da Obesidade|A|203","CM|Pneumointensivismo|M|194"],
+["PSC|A Evolução do SUS|P|205","PED|Arritmias, Síncope e PCR|P|181","CG|Abdome Agudo Vascular|P|164","CM|Colagenoses e Miopatias|A|168"],
+["GO|Anatomia Pélvica|M|168","GO|Morte Materna|A|0","GO|Outras Doenças na Gestação|P|210","CG|Cuidados e Complicações Pós-Operatórias|P|173"],
+["CM|Artrites e Diagnósticos Diferenciais|P|157","CM|Neurointensivismo e Ética Médica|A|188","CG|Abdome Agudo Perfurativo|A|164","CG|Tumores Cabeça e Pescoço|B|159"],
+["CM|Asma|B|0","CM|Infecção Trato Urinário (ITU)|A|0","CM|Sepse, choque séptico e outros tipos de choque|P|0","CM|Arritmias, Síncope e PCR|P|0"],
+["CM|Pneumonias e Síndromes Gripais|-|0","CG|Tratamento clínico x cirúrgico|-|0","CG|Trauma em populações especiais (CG+PED+GO)|-|0","CG|Abdome Agudo|-|72"],
+["PED|Síndromes febris|A|0","PED|Síndrome Metabólica e dislipidemia (CM+PED+GO)|A|197","GO|Assistência ao Parto|P|190","GO|Tumores Malignos da Mama|P|187"],
+["GO|Aborto legal, ética e sigilo médico, violência sexual|-|0","GO|Climatério - risco cardiovascular e outras comorbidades|A|187","GO|Infertilidade - fator feminino e masculino|-|0","GER|Correção e recursos - IDOR|-|0"]
+];
+const ITENS=[];
+CRON.forEach((sem,i)=>sem.forEach((s,j)=>{const[d,n,p,c]=s.split('|');ITENS.push({k:i+'-'+j,sem:i,disc:d,nome:n,prio:p==='-'?'':p,carga:+c||0})}));
+
+/* ============ ESTADO ============ */
+const KEY='planner-residencia-v1';
+let S=Object.assign({config:null,revisoes:{},plan:{},semanas:{}},(()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}})());
+const temLegado=localStorage.getItem(KEY)!==null;
+if(!S.config)S.config=structuredClone(DEF);
+S.config={...DEF,...S.config};delete S.config.primeira;
+function migrarV2(){if(!S.v3){Object.values(S.plan).forEach(p=>{delete p.dia;delete p.sem});S.v3=1}if(!S.v4){S.blocos=S.blocos.concat(S.grade.map(b=>({id:b.id,titulo:b.disc?DISC[b.disc]:(b.titulo||'Bloco'),ini:b.ini,fim:b.fim,rep:true,dia:b.dia,desde:'2000-01-01'})));S.v4=1}}
+S.grade=S.grade||[];
+S.blocos=S.blocos||[];
+S.horRev=S.horRev||{};
+let editId=null;
+const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
+let tab='grade',fDisc='',fStat='todos';
+let aviso='',pendEx=null;
+function avisar(m){aviso=m;render()}const openHist=new Set();
+
+/* ============ FUNÇÕES PURAS DO ALGORITMO ============ */
+function faixa(c,acerto){return acerto<c.limites[0]?0:acerto<c.limites[1]?1:acerto<c.limites[2]?2:3}
+
+// Retorna apenas o novo intervalo (inteiro, em dias).
+function calcularNovoIntervalo(config,item,acerto){
+  if(!item||!item.sessoes)return Math.min(Math.round(config.primeiraFixa),config.teto); // 1ª revisão: sempre fixa
+  const f=faixa(config,acerto);
+  if(f===0)return Math.min(Math.round(config.recomeco),config.teto);                  // recomeço
+  return Math.min(Math.max(1,Math.round(item.intervaloAtual*config.mult[f-1])),config.teto);
+}
+
+// Retorna um novo objeto do assunto com a sessão registrada e a data agendada (única, sem duplicar).
+function agendarSessao(config,item,acerto,hoje,obs){
+  const intervalo=calcularNovoIntervalo(config,item,acerto);
+  const dataAgendada=addDays(hoje,intervalo);
+  const entrada={data:hoje,acerto,intervalo,dataAgendada};
+  if(obs)entrada.obs=obs;
+  return {...item,sessoes:(item.sessoes||0)+1,ultimoAcerto:acerto,intervaloAtual:intervalo,dataAgendada,historico:[...(item.historico||[]),entrada]};
+}
+
+function validarConfig(c){
+  const e=[],L=c.limites;
+  if(L.length!==3||!L.every(x=>Number.isFinite(x)&&x>=1&&x<=100))e.push('Os limites devem estar entre 1 e 100.');
+  else if(!(L[0]<L[1]&&L[1]<L[2]))e.push('Os limites devem estar em ordem estritamente crescente.');
+  if(![c.primeiraFixa,...c.mult,c.recomeco,c.teto].every(x=>Number.isFinite(x)&&x>0))e.push('Intervalos, multiplicadores, recomeço e teto devem ser maiores que zero.');
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(c.inicio||''))e.push('Data de início inválida.');
+  if(!(c.capH>0))e.push('Horas por dia devem ser maiores que zero.');
+  return e;
+}
+
+/* ============ UTILITÁRIOS ============ */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hojeISO=()=>{const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const addDays=(iso,n)=>{const d=new Date(iso+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
+const fmt=iso=>{const[y,m,d]=iso.split('-');return d+'/'+m+'/'+y};
+const fmtH=m=>m?Math.floor(m/60)+'h'+String(m%60).padStart(2,'0')+'min':'—';
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+const inicioSem=w=>S.semanas[w]||addDays(BASE,7*w);
+const effSem=it=>(S.plan[it.k]&&S.plan[it.k].sem!=null)?S.plan[it.k].sem:it.sem;
+const semanaAtual=()=>{const h=hojeISO();for(let w=0;w<45;w++){const i=inicioSem(w);if(h>=i&&h<=addDays(i,6))return w}return -1};
+const novoItem=(id,disc,nome)=>({id,disciplina:disc,nome,sessoes:0,ultimoAcerto:null,intervaloAtual:0,dataAgendada:null,historico:[]});
+
+function registrarEstudo(disc,nome,acerto,obs,dedupe,dataRef){
+  const id=disc+'|'+nome,dt=dataRef||hojeISO();
+  let it=S.revisoes[id]||novoItem(id,disc,nome);
+  const ult=it.historico[it.historico.length-1];
+  if(dedupe&&ult&&ult.obs===obs&&ult.data===dt&&ult.antes){
+    it={...it,...ult.antes,historico:it.historico.slice(0,-1)};   // corrige a sessão de hoje
+  }
+  const antes={sessoes:it.sessoes,ultimoAcerto:it.ultimoAcerto,intervaloAtual:it.intervaloAtual,dataAgendada:it.dataAgendada};
+  const novo=agendarSessao(S.config,it,acerto,dt,obs);
+  novo.historico[novo.historico.length-1].antes=antes;
+  S.revisoes[id]=novo;
+  save();
+}
+function reagendarManual(id,nova){
+  const it=S.revisoes[id];if(!it||!nova)return;
+  const h=hojeISO();
+  S.revisoes[id]={...it,dataAgendada:nova,historico:[...it.historico,{data:h,acerto:it.ultimoAcerto,intervalo:it.intervaloAtual,dataAgendada:nova,obs:'Ajuste manual de data'}]};
+  save();
+}
+function ajusteLote(dias){
+  const h=hojeISO(),obs=`Ajuste em lote (${dias>0?'+':''}${dias} dias)`;
+  Object.keys(S.revisoes).forEach(id=>{
+    const it=S.revisoes[id];if(!it.dataAgendada)return;
+    const nova=addDays(it.dataAgendada,dias);
+    S.revisoes[id]={...it,dataAgendada:nova,historico:[...it.historico,{data:h,acerto:it.ultimoAcerto,intervalo:it.intervaloAtual,dataAgendada:nova,obs}]};
+  });
+  save();
+}
+
+/* ============ TELAS ============ */
+const PT={P:'t-pk',A:'t-wn',M:'t-lv',B:'t-ok'};
+const ehFeito=k=>!!(S.plan[k]&&S.plan[k].feito);
+const itemDia=k=>(S.plan[k]&&S.plan[k].dia)||null;
+const minsItem=it=>Math.max(it.carga||0,60);
+const DSEM2=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const diaSemana=d=>DSEM2[new Date(d+'T12:00:00').getDay()];
+// Distribui os conteúdos sem dia a partir de 'inicio', respeitando as horas por dia já ocupadas.
+function organizarPendentes(inicio){
+  const cap=S.config.capH*60,carga={};
+  ITENS.forEach(it=>{const d=itemDia(it.k);if(d)carga[d]=(carga[d]||0)+minsItem(it)});
+  let dia=inicio;
+  ITENS.forEach(it=>{
+    const p=S.plan[it.k]||{};
+    if(p.feito||p.dia)return;
+    const c=minsItem(it);
+    while((carga[dia]||0)>0&&(carga[dia]||0)+c>cap)dia=addDays(dia,1);
+    carga[dia]=(carga[dia]||0)+c;
+    S.plan[it.k]={...p,dia};
+  });
+  save();
+}
+let semIni=null,pdrag=null,medSem=null;
+const segunda=iso=>addDays(iso,-((new Date(iso+'T12:00:00').getDay()+6)%7));
+const ORD_MED=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'];
+function idxSemana(iso){const n=Math.round((new Date(iso+'T12:00:00')-new Date(BASE+'T12:00:00'))/(7*864e5));return n>=0&&n<45?n:null}
+function notaCard(it,extra=''){
+  const p=S.plan[it.k]||{},done=!!p.feito,rev=S.revisoes[it.disc+'|'+it.nome],dia=itemDia(it.k);
+  return `<div class="nota ${done?'ok':''}" draggable="true" data-item="${it.k}" style="--cor:${DISC_COR[it.disc]}">
+  <div class="nt"><input type="checkbox" class="cbx" data-chk="${it.k}" ${done?'checked':''} aria-label="Estudado"><span class="nn">${esc(it.nome)}</span></div>
+  <div class="nm"><span>${esc(DISC[it.disc])}</span>${dia?`<span class="mw">no cronograma: ${diaSemana(dia)} ${fmt(dia)}</span>`:''}</div>
+  <div class="nf"><span class="pl">Acertos<input type="number" min="0" class="pct" data-acertos="${it.k}" value="${p.acertos??''}"> de <input type="number" min="1" class="pct" data-questoes="${it.k}" value="${p.questoes??''}"></span><span class="mw">${p.questoes!=null&&p.pct!=null?p.pct+'%':'% a calcular'}</span>${rev&&rev.dataAgendada?`<span class="mw">revisa ${fmt(rev.dataAgendada)}</span>`:(dia?`<span class="mw">revisão prevista ${fmt(addDays(dia,S.config.primeiraFixa))}</span>`:'')}</div>
+  ${extra}${dia?`<button class="x" data-remover="${it.k}" title="Tirar deste dia">×</button>`:''}</div>`;
+}
+const PALETA=['#6D1F3A','#B8336A','#D9708B','#E8A05A','#C9A86A','#6FBF8E','#3E8E7E','#4F7CAC','#7C5CBF','#8A7F82','#E06F6F','#9B7FD4'];
+const COR_PADRAO={CG:'#E8A05A',CM:'#D9708B',GO:'#7C5CBF',PED:'#6FBF8E',PSC:'#C9A86A',PSQ:'#4F7CAC',EM:'#E06F6F',ETI:'#9B7FD4',RAD:'#3E8E7E',GER:'#8A7F82'};
+const TURNO_PADRAO={manha:'08:00',tarde:'14:00',noite:'19:00'};
+// Aplica as preferências salvas (cores, turnos e duração) ao iniciar
+function aplicarPrefs(){
+  S.prefs={cores:{},turnos:{...TURNO_PADRAO},duracao:60,...(S.prefs||{})};
+  S.prefs.turnos={...TURNO_PADRAO,...S.prefs.turnos};
+  Object.assign(DISC_COR,S.prefs.cores);Object.assign(TURNO_INI,S.prefs.turnos);
+}
+function renderConfigEstudo(){
+  const cores=Object.keys(DISC).map(k=>`<div class="cor-linha"><div class="cor-nome"><span class="sw" style="background:${DISC_COR[k]}"></span>${esc(DISC[k])}</div><div class="paleta">${PALETA.map(c=>`<button class="sw-cor ${DISC_COR[k].toLowerCase()===c.toLowerCase()?'on':''}" style="background:${c}" data-cor="${k}|${c}" aria-label="Usar esta cor"></button>`).join('')}<input type="color" value="${DISC_COR[k]}" data-corpick="${k}" aria-label="Outra cor"></div></div>`).join('');
+  const turnos=[['manha','Manhã'],['tarde','Tarde'],['noite','Noite']].map(([k,l])=>`<label>${l}<input type="time" value="${TURNO_INI[k]}" data-turno="${k}"></label>`).join('');
+  return `<h1>Configurações de estudo</h1><p class="muted">Personalize cores, horários e o ritmo do seu estudo.</p>
+  <div class="pn"><div class="hh"><h2>Cores das disciplinas</h2></div>${cores}</div>
+  <div class="pn"><h2>Turnos</h2><p class="sm mut">Horário de início usado quando você arrasta um assunto ou bloco para o turno.</p><div class="gform">${turnos}</div></div>
+  <div class="pn"><h2>Ritmo</h2><div class="gform">
+    <label>Início do estudo<input type="date" id="cIni" value="${S.config.inicio}"></label>
+    <label>Horas de estudo por dia<input type="number" id="cCap" min="0.5" max="24" step="0.5" value="${S.config.capH}"></label>
+    <label>Duração padrão de um bloco (minutos)<input type="number" id="pDur" min="5" max="480" step="5" value="${S.prefs.duracao}"></label></div></div>
+  <div class="row"><button class="ghost" data-act="prefsPadrao">Restaurar padrões</button></div>`;
+}
+function renderFormBloco(){
+  return `<div class="pn bloco-form"><div class="hh"><div><h2>Adicionar bloco</h2><p class="sm mut">Para o que não é aula: leitura, musculação, atividade física, uma revisão extra…</p></div></div>
+  <div class="gform">
+    <label>Título<input id="bTit" placeholder="ex.: Musculação"></label>
+    <label>Data<input type="date" id="bData" value="${cvRef||hojeISO()}"></label>
+    <label>Início<input type="time" id="bIni" value="07:00"></label>
+    <label>Fim<input type="time" id="bFim" value="08:00"></label>
+  </div>
+  <div class="row"><label class="chkrow"><input type="checkbox" id="bRep"> Repetir toda semana</label><button class="pri" data-act="addBloco">Adicionar bloco</button></div></div>`;
+}
+function renderSugestoes(mIdx){
+  const passa=it=>!fDisc||it.disc===fDisc;
+  const semItens=mIdx==null?[]:ITENS.filter(it=>it.sem===mIdx);
+  const sug=semItens.filter(it=>passa(it)&&!itemDia(it.k));
+  const seg=segunda(cvRef||hojeISO());
+  const opcDias=[0,1,2,3,4,5,6].map(i=>addDays(seg,i)).map(d=>`<option value="${d}">${diaSemana(d)} ${fmt(d)}</option>`).join('');
+  const opcMed=`<option value="" ${medSem==null?'selected':''}>Acompanhar o calendário</option>`+Array.from({length:45},(_,i)=>`<option value="${i}" ${medSem===i?'selected':''}>Semana ${i+1} · ${fmt(addDays(BASE,7*i))} a ${fmt(addDays(BASE,7*i+6))}</option>`).join('');
+  const cards=sug.map(it=>{const i=semItens.indexOf(it);const tag=i<7?`<span class="tag t-lv">Sugestão: ${ORD_MED[i]}</span>`:'';return notaCard(it,`<div class="sugestao">${tag}<input type="date" class="dt" data-addday="${it.k}" value="" aria-label="Escolher dia"></div>`)}).join('');
+  return `<div class="pn" style="margin-top:14px" data-dropdia="lib"><div class="hh"><div><h2>Sugestões do Medway${mIdx==null?'':` · semana ${mIdx+1}`}</h2><p class="sm mut">${mIdx==null?'Esta semana não tem sugestão do Medway.':`${sug.length} aula(s) para arrastar para o calendário. Uma aula por dia, na ordem sugerida.`}</p></div><select id="fMed" style="min-width:260px">${opcMed}</select></div>
+  <div class="lib">${cards||'<p class="sm mut">Nenhuma sugestão pendente.</p>'}</div></div>`;
+}
+function renderCronograma(){
+  if(!cvRef)cvRef=hojeISO();
+  const mIdx=medSem!=null?medSem:idxSemana(segunda(cvRef));
+  const feitos=ITENS.filter(it=>ehFeito(it.k)).length,total=ITENS.length;
+  const discs=Object.keys(DISC).filter(d=>ITENS.some(i=>i.disc===d));
+  const progresso=discs.map(d=>{const l=ITENS.filter(i=>i.disc===d),f=l.filter(i=>ehFeito(i.k)).length;return `<div class="mrow"><span><span class="sw" style="background:${DISC_COR[d]}"></span>${esc(DISC[d])}</span><span class="trk"><i style="width:${pct(f,l.length)}%;background:${DISC_COR[d]}"></i></span><span class="r sm">${f} de ${l.length}</span></div>`}).join('');
+  return `<div class="hdr"><div><h1>Cronograma</h1><p>Monte sua rotina e arraste as aulas do Medway para os dias. Os assuntos e as revisões aparecem aqui automaticamente.</p></div>
+  <div class="chips"><span class="chip"><b>${feitos}</b> de ${total} concluídos</span><span class="chip"><b>${pct(feitos,total)}%</b></span></div></div>
+  <div class="filtros"><select id="fDisc" style="min-width:230px"><option value="">Todas as disciplinas</option>${discs.map(d=>`<option value="${d}" ${fDisc===d?'selected':''}>${DISC[d]}</option>`).join('')}</select></div>
+  <div class="pn"><div class="hh"><h2>Progresso por disciplina</h2></div>${progresso}</div>
+  ${renderFormBloco()}
+  ${renderSugestoes(mIdx)}
+  ${renderCalendario()}`;
+}
+
+function tabelaHist(r){
+  return `<table><tr><th>Data</th><th>Acerto</th><th>Intervalo</th><th>Agendada</th><th>Obs.</th></tr>${r.historico.slice().reverse().map(x=>`<tr><td>${fmt(x.data)}</td><td>${x.acerto==null?'—':x.acerto+'%'}</td><td>${x.intervalo} d</td><td>${fmt(x.dataAgendada)}</td><td>${esc(x.obs||'')}</td></tr>`).join('')}</table>`;
+}
+
+let regDisc='CM',regTema=null,regAc='',regQu='';
+// Lê o % da revisão: acertos/questões (ou o campo de % na agenda do cronograma)
+const horRev=id=>S.horRev[id]||{};
+function horRevHTML(id){const h=horRev(id);return `<div class="horario"><input type="time" class="dt" data-rhini="${esc(id)}" value="${h.ini||''}" aria-label="Início da revisão"> até <input type="time" class="dt" data-rhfim="${esc(id)}" value="${h.fim||''}" aria-label="Fim da revisão"></div>`}
+function pctRevisao(id){
+  const ache=k=>[...document.querySelectorAll('[data-'+k+']')].find(x=>x.dataset[k]===id);
+  const a=ache('revacert'),q=ache('revquest'),p=ache('revpct');
+  if(a&&q){const A=a.value===''?NaN:Number(a.value),Q=q.value===''?NaN:Number(q.value);return(Q>0&&A>=0&&A<=Q)?Math.round(A/Q*100):null}
+  if(p&&p.value!=='')return Number(p.value);
+  return null;
+}
+function renderRevisoes(){
+  const h=hojeISO();
+  const L=Object.values(S.revisoes).filter(r=>r.dataAgendada).sort((a,b)=>a.dataAgendada.localeCompare(b.dataAgendada)||a.nome.localeCompare(b.nome));
+  const st=d=>d<h?'atr':d===h?'hj':'fut',lab={atr:'Atrasado',hj:'Hoje',fut:'Futuro'};
+  const temas=[...new Set(ITENS.filter(i=>i.disc===regDisc).map(i=>i.nome))];
+  if(regTema!=='__outro__'&&!temas.includes(regTema))regTema=temas[0];
+  const cards=L.map(r=>{const k=st(r.dataAgendada),open=openHist.has(r.id);
+    return `<div class="card rev ${k}"><div class="hh"><div><b>${esc(r.nome)}</b><div class="sm mut">${DISC[r.disciplina]} · último acerto ${r.ultimoAcerto??'—'}% · intervalo ${r.intervaloAtual} dias</div></div><span class="badge ${k}">${lab[k]}</span></div>
+    <div class="row"><label class="sm mut">Data <input type="date" data-rdate="${esc(r.id)}" value="${r.dataAgendada}"></label>${horRevHTML(r.id)}
+    <input type="number" min="0" class="rpct" data-revacert="${esc(r.id)}" placeholder="acertos" style="width:95px"> de <input type="number" min="1" class="rpct" data-revquest="${esc(r.id)}" placeholder="questões" style="width:95px"><button class="pri" data-revisar="${esc(r.id)}">Revisei</button><button class="ghost" data-excluir="${esc(r.id)}">${pendEx===r.id?'Confirmar exclusão':'Excluir'}</button><button class="ghost" data-hist="${esc(r.id)}">${open?'Ocultar':'Histórico'}</button></div>
+    ${open?tabelaHist(r):''}</div>`}).join('')||'<div class="empty">Nenhum assunto programado ainda. Registre um estudo ao lado.</div>';
+  const opcDisc=Object.keys(DISC).map(k=>`<option value="${k}" ${k===regDisc?'selected':''}>${DISC[k]}</option>`).join('');
+  const opcTema=temas.map(t=>`<option ${t===regTema?'selected':''}>${esc(t)}</option>`).join('')+`<option value="__outro__" ${regTema==='__outro__'?'selected':''}>Outro (digitar)</option>`;
+  const Aq=Number(regAc),Qq=Number(regQu);
+  const pReg=(regAc!==''&&regQu!==''&&Qq>0&&Aq>=0&&Aq<=Qq)?Math.round(Aq/Qq*100):null;
+  return `<h1>Revisões programadas</h1><p class="muted">Revise o que já estudou e acompanhe as próximas datas.</p>
+  <div class="two rv">
+    <div class="pn"><div class="hh"><h2>Assuntos programados</h2><span class="sm mut">Ordenados por data</span></div>${cards}
+      ${L.length?`<div class="row"><label class="sm mut">Adiar ou adiantar todas (dias)<input type="number" id="lote" value="2" style="width:90px"></label><button class="ghost" data-act="lote">Aplicar</button></div>`:''}</div>
+    <div class="pn"><h2>Registrar estudo</h2><p class="sm mut">Escolha a disciplina e o tema da aula. O app define a data da próxima revisão.</p>
+      <label>Disciplina<select id="rDisc">${opcDisc}</select></label>
+      <label>Assunto<select id="rTema">${opcTema}</select></label>
+      ${regTema==='__outro__'?'<label>Nome do assunto<input id="rNome" placeholder="ex.: figuras de linguagem"></label>':''}
+      <div class="row"><label style="flex:1">Acertos<input type="number" id="rAc" min="0" value="${regAc}" placeholder="ex.: 15"></label><label style="flex:1">De (total de questões)<input type="number" id="rQu" min="1" value="${regQu}" placeholder="ex.: 20"></label></div>
+      <p class="sm mut">${pReg!=null?`Aproveitamento: <b>${pReg}%</b>`:'O percentual é calculado automaticamente.'}</p>
+      <div class="row"><button class="pri" data-act="regEstudo">Salvar e agendar</button></div></div>
+  </div>
+  ${renderConfig()}`;
+}
+
+function testes(){
+  const out=[],C=DEF,novo=novoItem('x','CM','Teste'),H='2026-01-01';
+  const t=(nome,fn)=>{try{fn();out.push(['ok',nome])}catch(e){out.push(['erro',nome+' — '+e.message])}};
+  const eq=(a,b)=>{if(a!==b)throw new Error(`esperado ${b}, obteve ${a}`)};
+  t('1ª revisão é sempre 7 dias (acerto 50%)',()=>eq(calcularNovoIntervalo(C,novo,50),7));
+  t('1ª revisão é sempre 7 dias (acerto 95%)',()=>eq(calcularNovoIntervalo(C,novo,95),7));
+  t('Após a 1ª revisão, faixa 1 (60–79%) × 1,5',()=>eq(calcularNovoIntervalo(C,{sessoes:1,intervaloAtual:7},70),11));
+  t('Após a 1ª revisão, faixa 2 (80–89%) × 2',()=>eq(calcularNovoIntervalo(C,{sessoes:1,intervaloAtual:7},85),14));
+  t('Após a 1ª revisão, faixa 3 (≥90%) × 2,5',()=>eq(calcularNovoIntervalo(C,{sessoes:1,intervaloAtual:7},92),18));
+  t('Recomeço após revisão abaixo de 60%',()=>eq(calcularNovoIntervalo(C,{sessoes:3,intervaloAtual:18},59),2));
+  t('Crescimento progressivo até teto de 60 dias',()=>{let it={sessoes:1,intervaloAtual:7};const seq=[];for(let i=0;i<4;i++){const n=calcularNovoIntervalo(C,it,95);seq.push(n);it={...it,intervaloAtual:n,sessoes:it.sessoes+1}}eq(seq.join(','),'18,45,60,60')});
+  t('Nova sessão antes da data: reagenda sem duplicar',()=>{let it=agendarSessao(C,novo,95,H);eq(it.dataAgendada,addDays(H,7));it=agendarSessao(C,it,95,addDays(H,3));eq(it.dataAgendada,addDays(addDays(H,3),18));eq(it.historico.length,2)});
+  t('Validação: limites fora de ordem',()=>{if(!validarConfig({...C,limites:[80,60,90]}).length)throw new Error('não detectou')});
+  t('Validação: limite fora de 1–100',()=>{if(!validarConfig({...C,limites:[0,60,90]}).length)throw new Error('não detectou')});
+  t('Validação: valor ≤ 0',()=>{if(!validarConfig({...C,primeiraFixa:0}).length)throw new Error('não detectou')});
+  t('Configuração padrão é válida',()=>eq(validarConfig(C).length,0));
+  return out;
+}
+
+function renderConfig(){
+  const c=S.config,campo=(id,l,v)=>`<label>${l}<input type="number" step="any" id="${id}" value="${v}"></label>`;
+  return `<details class="cfg"><summary><b>Configurar revisões</b></summary><p class="sm mut">Essas regras valem para as próximas revisões. Revisões já agendadas não mudam.</p>
+  <div class="cfgbody"><h3>Primeira revisão</h3>
+  <div class="grid">${campo('pf','Dias após o estudo (sempre, independentemente do acerto)',c.primeiraFixa)}</div>
+  <h3>Faixas de acerto (a partir da 2ª revisão)</h3>
+  <div class="grid">${campo('l0','Limite 1 (abaixo → Faixa 0)',c.limites[0])}${campo('l1','Limite 2 (→ Faixa 1)',c.limites[1])}${campo('l2','Limite 3 (→ Faixa 2)',c.limites[2])}</div>
+  <h3>Multiplicadores (faixas 1, 2 e 3)</h3>
+  <div class="grid">${[0,1,2].map(i=>campo('m'+i,'Faixa '+(i+1),c.mult[i])).join('')}</div>
+  <h3>Outros</h3>
+  <div class="grid">${campo('rec','Intervalo de recomeço (dias)',c.recomeco)}${campo('teto','Teto máximo (dias)',c.teto)}</div>
+  <div class="row"><button class="pri" data-act="salvarCfg">Salvar</button><button class="ghost" data-act="restaurar">Restaurar padrão</button></div>
+  <div id="cfgMsg" class="msg"></div></div>
+  <details><summary><b>Testes unitários do algoritmo</b></summary>${testes().map(([s,n])=>`<div class="msg ${s==='ok'?'ok':'err'}">${s==='ok'?'✔':'✘'} ${esc(n)}</div>`).join('')}</details></details>`;
+}
+
+const DISC_COR={CG:'#E8A05A',CM:'#D9708B',GO:'#7C5CBF',PED:'#6FBF8E',PSC:'#C9A86A',PSQ:'#4F7CAC',EM:'#E06F6F',ETI:'#9B7FD4',RAD:'#3E8E7E',GER:'#8A7F82'};
+const DIAS=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'];
+const mins=t=>{const[h,m]=t.split(':').map(Number);return h*60+m};
+const durMin=b=>mins(b.fim)-mins(b.ini);
+const rotulo=b=>DISC[b.disc]||b.titulo||'Bloco';
+const corDe=b=>DISC_COR[b.disc]||DISC_COR.GER;
+const hm=m=>{const h=Math.floor(m/60),r=m%60;if(!h&&!r)return '0h';return (h?h+'h':'')+(r?(h?String(r).padStart(2,'0'):r)+'m':'')};
+let cvModo='semana',cvRef=null;
+const pad2=n=>String(n).padStart(2,'0');
+const mesIni=iso=>iso.slice(0,8)+'01';
+const addMeses=(iso,n)=>{const[y,m]=iso.split('-').map(Number);const d=new Date(Date.UTC(y,m-1+n,1));return `${d.getUTCFullYear()}-${pad2(d.getUTCMonth()+1)}-01`};
+const MESES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+// Tudo que cai em um dia: estudos planejados, revisões automáticas e rotina fixa
+function entradasDe(dia){
+  const out=[];
+  ITENS.forEach(it=>{if(itemDia(it.k)===dia){const q=S.plan[it.k]||{};out.push({tipo:'estudo',k:it.k,nome:it.nome,disc:it.disc,carga:it.carga,feito:ehFeito(it.k),ini:q.ini||null,fim:q.fim||null})}});
+  ITENS.forEach(it=>{const d=itemDia(it.k),r=S.revisoes[it.disc+'|'+it.nome];if(d&&!(r&&r.dataAgendada)&&addDays(d,S.config.primeiraFixa)===dia){const id=it.disc+'|'+it.nome;out.push({tipo:'prevista',id,nome:it.nome,disc:it.disc,ini:horRev(id).ini||null,fim:horRev(id).fim||null})}});
+  Object.values(S.revisoes).forEach(r=>{if(r.dataAgendada===dia)out.push({tipo:'revisao',id:r.id,nome:r.nome,disc:r.disciplina,ultimo:r.ultimoAcerto,ini:horRev(r.id).ini||null,fim:horRev(r.id).fim||null})});
+  const idx=(new Date(dia+'T12:00:00').getDay()+6)%7;
+  S.blocos.forEach(b=>{if(b.rep?(b.dia===idx&&(!b.desde||b.desde<=dia)):b.data===dia)out.push({tipo:'bloco',id:b.id,nome:b.titulo,ini:b.ini,fim:b.fim})});
+  out.sort((a,b)=>(a.ini||'99:99').localeCompare(b.ini||'99:99'));
+  return out;
+}
+function linhaDia(e){
+  if(e.tipo==='estudo'){const p=S.plan[e.k]||{};return `<div class="ent ${e.feito?'ok':''}" draggable="true" data-item="${e.k}" style="--cor:${DISC_COR[e.disc]}"><input type="checkbox" class="cbx" data-chk="${e.k}" ${e.feito?'checked':''} aria-label="Estudado"><div><div class="tt">${esc(e.nome)}</div><div class="meta"><span>${esc(DISC[e.disc])}</span></div><div class="horario"><input type="time" class="dt" data-hini="${e.k}" value="${p.ini||''}" aria-label="Início"> até <input type="time" class="dt" data-hfim="${e.k}" value="${p.fim||''}" aria-label="Fim"></div></div><div class="acerto"><input type="number" min="0" class="pct" data-acertos="${e.k}" value="${p.acertos??''}" placeholder="acertos"> de <input type="number" min="1" class="pct" data-questoes="${e.k}" value="${p.questoes??''}" placeholder="questões"> <span class="mw">${p.questoes!=null&&p.pct!=null?p.pct+'%':'% a calcular'}</span></div><button class="x" data-remover="${e.k}" title="Apagar">×</button></div>`}
+  if(e.tipo==='prevista')return `<div class="ent prev" style="--cor:var(--bd)"><div><div class="tt">${esc(e.nome)}</div><div class="meta"><span>Revisão prevista · ${esc(DISC[e.disc])}</span><span>${S.config.primeiraFixa} dias após o estudo planejado</span></div>${horRevHTML(e.id)}</div></div>`;
+  if(e.tipo==='revisao')return `<div class="ent" style="--cor:var(--bd)"><div><div class="tt">${esc(e.nome)}</div><div class="meta"><span>Revisão · ${esc(DISC[e.disc])}</span><span>último acerto ${e.ultimo??'—'}%</span></div>${horRevHTML(e.id)}</div><div class="row"><input type="number" min="0" class="rpct" data-revacert="${esc(e.id)}" placeholder="acertos" style="width:90px"> de <input type="number" min="1" class="rpct" data-revquest="${esc(e.id)}" placeholder="questões" style="width:90px"><button class="pri" data-revisar="${esc(e.id)}">Revisei</button></div></div>`;
+  return `<div class="ent bloco" draggable="true" data-bloco="${e.id}" style="--cor:var(--lv)"><div><div class="tt">${esc(e.nome)}</div><div class="meta"><span>Bloco</span><span>${e.ini}–${e.fim}</span></div></div><button class="ghost" data-delbloco="${e.id}">Remover</button></div>`;
+}
+function chipEntrada(e){
+  const x=(attr,id)=>`<button class="x" ${attr}="${id}" title="Apagar">×</button>`;
+  if(e.tipo==='estudo')return `<div class="chipE ${e.feito?'ok':''}" draggable="true" data-item="${e.k}" style="--cor:${DISC_COR[e.disc]}"><input type="checkbox" class="cbx" data-chk="${e.k}" ${e.feito?'checked':''} aria-label="Estudado"><span class="cn">${e.ini?e.ini+' ':''}${esc(e.nome)}</span>${x('data-remover',e.k)}</div>`;
+  if(e.tipo==='revisao')return `<div class="chipE rev"><span>↻ ${e.ini?e.ini+' ':''}${esc(e.nome)}</span></div>`;
+  if(e.tipo==='prevista')return `<div class="chipE prev"><span>↻ ${e.ini?e.ini+' ':''}${esc(e.nome)}</span></div>`;
+  return `<div class="chipE rot" draggable="true" data-bloco="${e.id}"><span class="cn">${esc(e.nome)} · ${e.ini}</span>${x('data-delbloco',e.id)}</div>`;
+}
+const TURNOS=[['manha','Manhã'],['tarde','Tarde'],['noite','Noite'],['sem','Sem horário']];
+const turnoDe=ini=>{if(!ini)return 'sem';const h=Number(ini.slice(0,2));return h<12?'manha':h<18?'tarde':'noite'};
+// Agrupa a lista do dia por turno (já vem ordenada por horário)
+const TURNO_INI={manha:'08:00',tarde:'14:00',noite:'19:00'};
+const addMin=(hm,m)=>{const t=mins(hm)+m;return String(Math.floor(t/60)%24).padStart(2,'0')+':'+String(t%60).padStart(2,'0')};
+// Se o horário não cair no turno de destino, move para o início padrão desse turno (1h)
+function horarioNoTurno(ini,fim,turno){if(turnoDe(ini)===turno)return{ini,fim};const n=TURNO_INI[turno];return{ini:n,fim:addMin(n,S.prefs.duracao)}}
+function porTurno(lista,mostra){
+  return TURNOS.map(([k,l])=>{const g=lista.filter(e=>turnoDe(e.ini)===k);
+    if(k==='sem'&&!g.length)return '';
+    return `<div class="turno" data-dropturno="${k}"><div class="turno-h">${l}</div>${g.map(mostra).join('')||`<div class="turno-vazio">Solte aqui para ${l.toLowerCase()}</div>`}</div>`;
+  }).join('');
+}
+function renderCalendario(){
+  if(!cvRef)cvRef=hojeISO();
+  const hj=hojeISO(),seg=segunda(cvRef);
+  let titulo,corpo;
+  if(cvModo==='dia'){
+    titulo=`${diaSemana(cvRef)} ${fmt(cvRef)}`;
+    const es=entradasDe(cvRef);
+    corpo=`<div data-dropdia="${cvRef}">${porTurno(es,linhaDia)}</div>`;
+  } else if(cvModo==='semana'){
+    titulo=`${fmt(seg)} a ${fmt(addDays(seg,6))}`;
+    corpo=`<div class="cvsem">${[0,1,2,3,4,5,6].map(i=>{const d=addDays(seg,i),es=entradasDe(d);return `<div class="cvcol ${d===hj?'hoje':''}" data-dropdia="${d}"><div class="dh"><b>${diaSemana(d)}</b><span class="sm mut">${fmt(d)}</span></div>${porTurno(es,chipEntrada)}</div>`}).join('')}</div>`;
+  } else {
+    titulo=`${MESES[Number(cvRef.slice(5,7))-1]} de ${cvRef.slice(0,4)}`;
+    const ini=segunda(mesIni(cvRef));
+    const cells=Array.from({length:42},(_,i)=>{const d=addDays(ini,i),es=entradasDe(d),fora=d.slice(0,7)!==cvRef.slice(0,7);
+      return `<div class="mcell ${fora?'fora':''} ${d===hj?'hoje':''}" data-cvdia="${d}" data-dropdia="${d}"><div class="mn">${Number(d.slice(8))}</div>${es.slice(0,3).map(e=>`<span class="mchip ${e.tipo}" ${e.tipo==='bloco'?`draggable="true" data-bloco="${e.id}"`:''}>${esc(e.nome)}</span>`).join('')}${es.length>3?`<span class="sm mut">+${es.length-3} mais</span>`:''}</div>`}).join('');
+    corpo=`<div class="mgrid">${['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'].map(x=>`<div class="wh">${x}</div>`).join('')}${cells}</div>`;
+  }
+  const modos=[['dia','Dia'],['semana','Semana'],['mes','Mês']];
+  return `<div class="pn cal"><div class="hh"><div class="row"><button class="ghost" data-cvnav="-1" aria-label="Anterior">‹</button><h2>${titulo}</h2><button class="ghost" data-cvnav="1" aria-label="Próximo">›</button><button class="ghost" data-cvhoje="1">Hoje</button></div><div class="seg">${modos.map(([v,l])=>`<button data-cvmodo="${v}" class="${cvModo===v?'on':''}">${l}</button>`).join('')}</div></div>${corpo}
+  <div class="legenda"><span class="mchip estudo">Estudo</span><span class="mchip revisao">Revisão automática</span><span class="mchip bloco">Bloco</span><span class="mchip prevista">Revisão prevista</span></div></div>`;
+}
+function renderGrade(){return renderCalendario()+'<h2 class="sec-h">Rotina semanal fixa</h2>'+renderRotina()}
+function renderRotina(){
+  const tot=S.grade.reduce((a,b)=>a+durMin(b),0);
+  const por={};S.grade.forEach(b=>{const k=b.disc||'GER';por[k]=(por[k]||0)+durMin(b)});
+  const ranking=Object.entries(por).sort((a,b)=>b[1]-a[1]);
+  let h=`<div class="gcard"><div class="ghd"><b>Semana padrão</b><span class="muted">${hm(tot)} planejadas por semana · arraste um bloco para outro dia</span><button class="ghost" data-gclear>Desmarcar feitos</button></div><div class="gcols">`;
+  DIAS.forEach((nome,d)=>{
+    const lista=S.grade.filter(b=>b.dia===d).sort((a,b)=>a.ini.localeCompare(b.ini));
+    h+=`<div class="gcol" data-drop="${d}"><div class="gch"><b>${nome}</b><span class="muted">${hm(lista.reduce((a,b)=>a+durMin(b),0))}</span></div>`;
+    lista.forEach(b=>{
+      const conf=lista.some(o=>o!==b&&mins(b.ini)<mins(o.fim)&&mins(o.ini)<mins(b.fim));
+      h+=`<div class="blk ${conf?'conf':''}" draggable="true" data-blk="${b.id}" style="border-left-color:${corDe(b)}">
+      <div class="bt"><b>${b.ini}–${b.fim}</b><button class="x" data-gdel="${b.id}" title="Remover">×</button></div>
+      <div class="bn ${b.feito?'done':''}">${esc(rotulo(b))}</div>
+      <label class="feito muted"><input type="checkbox" data-bfeito="${b.id}" ${b.feito?'checked':''}> Feito</label>
+      ${conf?'<div class="warn">Horário sobreposto</div>':''}</div>`;
+    });
+    h+='</div>';
+  });
+  h+=`</div></div><div class="gbottom"><div class="card"><h3>Adicionar bloco</h3><div class="gform">
+  <label>Dia<select id="gd">${DIAS.map((x,i)=>`<option value="${i}">${x}</option>`).join('')}</select></label>
+  <label>Início<input type="time" id="gi" value="08:00"></label>
+  <label>Fim<input type="time" id="gf" value="10:00"></label>
+  <label>Disciplina<select id="gdisc">${Object.entries(DISC).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label>
+  </div><div class="row"><button class="pri" data-gadd>Adicionar</button></div></div>
+  <div class="card"><h3>Horas por disciplina</h3>${ranking.length?ranking.map(([k,m])=>`<div class="hrow"><span><i style="background:${DISC_COR[k]}"></i>${esc(DISC[k])}</span><b>${hm(m)}</b></div>`).join(''):'<p class="muted">Nenhum bloco ainda.</p>'}</div></div>`;
+  return h;
+}
+
+/* ============ RENDER E EVENTOS ============ */
+function render(){
+  document.querySelectorAll('.nb').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+  $('#main').innerHTML=tab==='grade'?renderCronograma():tab==='estudo'?renderConfigEstudo():renderRevisoes();
+  if(aviso){const msg=aviso;aviso='';$('#main').insertAdjacentHTML('afterbegin','<div class="msg err">'+esc(msg)+'</div>')}
+}
+
+document.addEventListener('change',e=>{
+  const t=e.target,d=t.dataset;
+  if(t.id==='fDisc'){fDisc=t.value;return render()}
+  if(t.id==='fStat'){fStat=t.value;return render()}
+  if(d.addday!=null){if(t.value){const p=S.plan[d.addday]||{};S.plan[d.addday]={...p,dia:t.value};save()}return render()}
+  if(t.id==='fMed'){medSem=t.value===''?null:Number(t.value);return render()}
+  if(t.id==='rDisc'){regDisc=t.value;regTema=null;return render()}
+  if(t.id==='rAc'){regAc=t.value;return render()}
+  if(t.id==='rQu'){regQu=t.value;return render()}
+  if(t.id==='rTema'){regTema=t.value;return render()}
+  if(d.corpick!=null){S.prefs.cores[d.corpick]=t.value;DISC_COR[d.corpick]=t.value;save();return render()}
+  if(d.turno!=null){S.prefs.turnos[d.turno]=t.value||TURNO_PADRAO[d.turno];TURNO_INI[d.turno]=S.prefs.turnos[d.turno];save();return render()}
+  if(t.id==='pDur'){const v=Number(t.value);if(v>=5&&v<=480){S.prefs.duracao=v;save()}return render()}
+  if(t.id==='cIni'){if(t.value){S.config.inicio=t.value;save()}return render()}
+  if(t.id==='cCap'){const v=Number(t.value);if(v>0&&v<=24){S.config.capH=v;save()}return render()}
+  if(d.agendar!=null){if(t.value){const p=S.plan[d.agendar]||{};S.plan[d.agendar]={...p,dia:t.value};save()}return render()}
+  if(d.mdia!=null){const p=S.plan[d.mdia]||{};S.plan[d.mdia]={...p,dia:t.value||null};save();return render()}
+  if(d.chk){
+    const p={...(S.plan[d.chk]||{}),feito:t.checked};S.plan[d.chk]=p;
+    const it=ITENS.find(x=>x.k===d.chk);
+    if(p.feito&&p.pct!=null&&p.questoes!=null)registrarEstudo(it.disc,it.nome,p.pct,'Planner',true,itemDia(d.chk)||hojeISO());
+    save();return render();
+  }
+  if(d.rhini!=null||d.rhfim!=null){
+    const k=d.rhini!=null?d.rhini:d.rhfim,p=horRev(k);
+    const np=d.rhini!=null?{...p,ini:t.value||null}:{...p,fim:t.value||null};
+    if(np.ini&&np.fim&&np.fim<=np.ini)return avisar('O horário final precisa ser depois do inicial.');
+    S.horRev[k]=np;save();return render();
+  }
+  if(d.hini!=null||d.hfim!=null){
+    const k=d.hini!=null?d.hini:d.hfim,p=S.plan[k]||{};
+    const np=d.hini!=null?{...p,ini:t.value||null}:{...p,fim:t.value||null};
+    if(np.ini&&np.fim&&np.fim<=np.ini)return avisar('O horário final precisa ser depois do inicial.');
+    S.plan[k]=np;save();return render();
+  }
+  if(d.acertos!=null||d.questoes!=null){
+    const k=d.acertos!=null?d.acertos:d.questoes,p=S.plan[k]||{};
+    const a=d.acertos!=null?t.value:(p.acertos??''),q=d.questoes!=null?t.value:(p.questoes??'');
+    const A=a===''?null:Number(a),Q=q===''?null:Number(q);
+    const pc=(A!=null&&Q!=null&&Q>0&&A>=0&&A<=Q)?Math.round(A/Q*100):null;
+    const np={...p,acertos:A,questoes:Q,pct:pc,feito:pc!=null?true:!!p.feito};S.plan[k]=np;save();
+    if(pc!=null){const it=ITENS.find(x=>x.k===k);registrarEstudo(it.disc,it.nome,pc,'Planner',true,itemDia(k)||hojeISO())}
+    return render();
+  }
+  if(d.pct){
+    const v=t.value===''?null:Number(t.value),k=d.pct;
+    const p={...(S.plan[k]||{}),pct:v};S.plan[k]=p;
+    const it=ITENS.find(x=>x.k===k);
+    if(p.feito&&v!=null&&v>=0&&v<=100)registrarEstudo(it.disc,it.nome,v,'Planner');
+    save();return render();
+  }
+  if(d.mov){S.plan[d.mov]={...(S.plan[d.mov]||{}),sem:+t.value};save();return render()}
+  if(d.wk!=null){if(t.value)S.semanas[d.wk]=t.value;save();return render()}
+  if(d.bfeito){const b=S.grade.find(x=>x.id===d.bfeito);if(b)b.feito=t.checked;save();return render()}
+  if(d.rdate){reagendarManual(d.rdate,t.value);return render()}
+});
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b){const cd=e.target.closest('[data-cvdia]');if(cd){cvRef=cd.dataset.cvdia;cvModo='dia';medSem=null;render()}return}
+  const d=b.dataset;
+  if(d.nav!=null){semIni=addDays(semIni,7*Number(d.nav));medSem=null;return render()}
+  if(d.hoje!=null){semIni=segunda(hojeISO());medSem=null;return render()}
+  if(d.cvnav!=null){medSem=null;const n=Number(d.cvnav);cvRef=cvModo==='dia'?addDays(cvRef,n):cvModo==='semana'?addDays(cvRef,7*n):addMeses(cvRef,n);return render()}
+  if(d.cvhoje!=null){cvRef=hojeISO();medSem=null;return render()}
+  if(d.cvmodo){cvModo=d.cvmodo;return render()}
+  if(d.fstat){fStat=d.fstat;return render()}
+  if(d.tab){tab=d.tab;return render()}
+  if(d.hist){openHist.has(d.hist)?openHist.delete(d.hist):openHist.add(d.hist);return render()}
+  if(d.gadd!=null){
+    const ini=$('#gi').value,fim=$('#gf').value;
+    if(!ini||!fim||fim<=ini)return avisar('O horário final precisa ser posterior ao inicial.');
+    S.grade.push({id:'b'+Date.now()+Math.random().toString(36).slice(2,6),dia:+$('#gd').value,ini,fim,disc:$('#gdisc').value,feito:false});
+    save();return render();
+  }
+  if(d.gdel){S.grade=S.grade.filter(x=>x.id!==d.gdel);save();return render()}
+  if(d.gclear!=null){S.grade.forEach(x=>x.feito=false);save();return render()}
+  if(d.act==='theme'){const n=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=n;localStorage.setItem('planner-tema',n);return}
+  if(d.act==='manual'){
+    const disc=$('#mDisc').value,nome=$('#mNome').value.trim(),v=$('#mPct').value;
+    if(!nome||v===''||Number(v)<0||Number(v)>100)return avisar('Informe disciplina, assunto e % de acerto entre 0 e 100.');
+    registrarEstudo(disc,nome,Number(v),'Registro manual');return render();
+  }
+  if(d.act==='lote'){
+    const n=parseInt($('#lote').value,10);
+    if(!n)return avisar('Informe um número de dias diferente de zero.');
+    ajusteLote(n);return render();
+  }
+  if(d.excluir!=null){
+    if(pendEx!==d.excluir){pendEx=d.excluir;return render()}
+    pendEx=null;
+    ITENS.filter(it=>it.disc+'|'+it.nome===d.excluir).forEach(it=>{const p=S.plan[it.k];if(p)S.plan[it.k]={...p,feito:false,pct:null,acertos:null,questoes:null}});
+    delete S.revisoes[d.excluir];save();return render();
+  }
+  if(d.revisar!=null){
+    const v=pctRevisao(d.revisar);
+    if(v==null||v<0||v>100)return avisar('Informe os acertos e o total de questões.');
+    S.revisoes[d.revisar]=agendarSessao(S.config,S.revisoes[d.revisar],v,hojeISO(),'Revisão');save();return render();
+  }
+  if(d.act==='regEstudo'){
+    const nome=regTema==='__outro__'?(($('#rNome')||{}).value||'').trim():regTema;
+    const A=Number(regAc),Q=Number(regQu);
+    if(!nome||regAc===''||regQu===''||!(Q>0)||A<0||A>Q)return avisar('Escolha o assunto e informe os acertos e o total de questões (acertos não podem passar do total).');
+    registrarEstudo(regDisc,nome,Math.round(A/Q*100),'Registro manual');regAc='';regQu='';return render();
+  }
+  if(d.act==='salvarCfg'){
+    const v=id=>Number($('#'+id).value);
+    const nc={...S.config,limites:[v('l0'),v('l1'),v('l2')],primeiraFixa:v('pf'),mult:[0,1,2].map(i=>v('m'+i)),recomeco:v('rec'),teto:v('teto')};
+    const erros=validarConfig(nc),m=$('#cfgMsg');
+    if(erros.length){m.className='msg err';m.textContent=erros.join(' ');return}
+    S.config=nc;save();m.className='msg ok';m.textContent='Configurações salvas. Valem apenas para revisões futuras.';
+    return;
+  }
+  if(d.act==='addBloco'){
+    const t=($('#bTit').value||'').trim(),data=$('#bData').value,ini=$('#bIni').value,fim=$('#bFim').value,rep=$('#bRep').checked;
+    if(!t||!data||!ini||!fim||fim<=ini)return avisar('Preencha o título, a data e um horário final depois do inicial.');
+    S.blocos.push({id:'bl'+Date.now()+Math.random().toString(36).slice(2,6),titulo:t,ini,fim,rep,data:rep?null:data,dia:(new Date(data+'T12:00:00').getDay()+6)%7,desde:data});
+    save();return render();
+  }
+  if(d.delbloco!=null){S.blocos=S.blocos.filter(x=>x.id!==d.delbloco);save();return render()}
+  if(d.cor){const[k,c]=d.cor.split('|');S.prefs.cores[k]=c;DISC_COR[k]=c;save();return render()}
+  if(d.act==='prefsPadrao'){S.prefs={cores:{},turnos:{...TURNO_PADRAO},duracao:60};Object.assign(DISC_COR,COR_PADRAO);Object.assign(TURNO_INI,TURNO_PADRAO);save();return render()}
+  if(d.act==='orgInicio'){organizarPendentes(S.config.inicio);return render()}
+  if(d.act==='orgHoje'){organizarPendentes(hojeISO());return render()}
+  if(d.remover!=null){const p=S.plan[d.remover]||{};S.plan[d.remover]={...p,dia:null};save();return render()}
+  if(d.act==='restaurar'){S.config={...structuredClone(DEF),inicio:S.config.inicio,capH:S.config.capH};save();return render()}
+});
+
+let dragId=null;
+document.addEventListener('dragstart',e=>{const b=e.target.closest('[data-blk]');if(!b)return;dragId=b.dataset.blk;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',dragId)});
+document.addEventListener('dragover',e=>{if(e.target.closest('[data-drop]'))e.preventDefault()});
+document.addEventListener('drop',e=>{
+  const col=e.target.closest('[data-drop]');if(!col||!dragId)return;e.preventDefault();
+  const b=S.grade.find(x=>x.id===dragId);if(b){b.dia=+col.dataset.drop;save();render()}
+  dragId=null;
+});
+document.addEventListener('toggle',e=>{if(e.target.tagName==='DETAILS'&&e.target.dataset.w!=null)wkState[e.target.dataset.w]=e.target.open},true);
+let pbloco=null;
+document.addEventListener('dragstart',e=>{const bl=e.target.closest('[data-bloco]');if(bl){pbloco=bl.dataset.bloco;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',pbloco);return}
+  const n=e.target.closest('[data-item]');if(!n)return;pdrag=n.dataset.item;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',pdrag)});
+document.addEventListener('dragover',e=>{if(e.target.closest('[data-dropdia]'))e.preventDefault()});
+document.addEventListener('drop',e=>{const c=e.target.closest('[data-dropdia]');if(!c||pdrag==null)return;e.preventDefault();const v=c.dataset.dropdia;const p=S.plan[pdrag]||{};const tu=e.target.closest('[data-dropturno]');const hh=tu?horarioNoTurno(p.ini,p.fim,tu.dataset.dropturno):{ini:p.ini,fim:p.fim};S.plan[pdrag]={...p,dia:v==='lib'?null:v,ini:hh.ini||null,fim:hh.fim||null};pdrag=null;save();render()});
+migrarV2();
+aplicarPrefs();
+document.addEventListener('drop',e=>{
+  const c=e.target.closest('[data-dropdia]');
+  if(!c||pbloco==null)return;
+  e.preventDefault();
+  const tu=e.target.closest('[data-dropturno]');
+  if(c.dataset.dropdia!=='lib')moverBloco(pbloco,c.dataset.dropdia,tu?tu.dataset.dropturno:null);
+  pbloco=null;
+});
+function moverBloco(id,dia,turno){
+  const b=S.blocos.find(x=>x.id===id);if(!b)return;
+  if(turno){const h=horarioNoTurno(b.ini,b.fim,turno);b.ini=h.ini;b.fim=h.fim}
+  const idx=(new Date(dia+'T12:00:00').getDay()+6)%7;
+  if(b.rep){b.dia=idx}else{b.data=dia;b.dia=idx;b.desde=dia}
+  save();render();
+}
+document.documentElement.dataset.theme=localStorage.getItem('planner-tema')||'light';
+render();
+</script>
+</body>
+</html>
